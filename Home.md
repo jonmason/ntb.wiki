@@ -6,6 +6,7 @@
 ####Systems/motherboards with NTB enabled:
 * [Intel® Server System H2312JFJR](http://ark.intel.com/products/56309/Intel-Server-System-H2312JFJR) (unconfirmed)
 * [Intel® Server Board S2600JF Family](http://www.intel.com/content/www/us/en/motherboards/server-motherboards/server-board-s2600jf.html) (unconfirmed)
+* [Trenton Systems Board JXT6966](http://www.trentonsystems.com/products/single-board-computers/picmg-13/jxt6966) (unconfirmed)
 
 ### NTB Hardware documentation
 * [Intel® Xeon® Processor C5500/C3500 Series Non-Transparent Bridge](http://download.intel.com/design/intarch/papers/323328.pdf)
