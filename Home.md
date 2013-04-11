@@ -1,3 +1,7 @@
+### OVERVIEW
+
+The PCI-E Non-transparent bridge hardware is a point-to-point PCI-E bus connecting 2 systems.  When configured, writes to the device's PCI mapped memory will be mirrored to a buffer on the remote system.  The size of this "memory window" is configured via BIOS, along with the number of PCI-E lanes used in the point-to-point bus.  The NTB Linux driver uses this point-to-point communication as a method to transfer data from one system to the other.  A number of virtual device drivers will be developed to take advantage of NTB's communication and make it more usable to end users.  For example, a virtual network driver has been developed to transfer Ethernet frames, and thus TCP/IP packets, to the remote system.  This enables the user to run network applications, such as NFS or DRBD, and communicate with the remote system.
+
 ### NTB hardware:
 ####Processors with integrated NTB:
 * Intel® Xeon® Processor C5500/C3500 Series
@@ -12,11 +16,14 @@
 ### NTB Hardware documentation
 * [Intel® Xeon® Processor C5500/C3500 Series Non-Transparent Bridge](http://download.intel.com/design/intarch/papers/323328.pdf)
 
+#### How do I tell if I have one?
+\`lspci\` should something an endpoint, similar to:
+
+    00:03.0 Bridge: Intel Corporation Sandy Bridge Non-Transparent Bridge (rev 06)
+If you don't see this and have one of the above processors, then it is most likely not enabled in the BIOS.
+
+
 ### NTB HOWTO
-#### OVERVIEW
-
-The PCI-E Non-transparent bridge hardware is a point-to-point PCI-E bus connecting 2 systems.  When configured, writes to the device's PCI mapped memory will be mirrored to a buffer on the remote system.  The size of this "memory window" is configured via BIOS, along with the number of PCI-E lanes used in the point-to-point bus.  The NTB Linux driver uses this point-to-point communication as a method to transfer data from one system to the other.  A number of virtual device drivers will be developed to take advantage of NTB's communication and make it more usable to end users.  For example, a virtual network driver has been developed to transfer Ethernet frames, and thus TCP/IP packets, to the remote system.  This enables the user to run network applications, such as NFS or DRBD, and communicate with the remote system.
-
 #### BUILD INSTRUCTIONS
 
 #### Clone the git tree
