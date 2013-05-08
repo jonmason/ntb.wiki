@@ -6,6 +6,7 @@ The PCI-E Non-transparent bridge hardware is a point-to-point PCI-E bus connecti
 ####Processors with integrated NTB:
 * Intel® Xeon® Processor C5500/C3500 Series
 * Intel® Xeon® Processor E5 Series
+* Intel® Atom™ Processor S1200 series
 
 ####Systems/motherboards with NTB enabled:
 * [Intel® Server Board S2600CP Family] (http://www.intel.com/content/www/us/en/motherboards/server-motherboards/server-board-s2600cp.html) (**confirmed**)  [HOWTO](https://github.com/jonmason/ntb/wiki/Intel%C2%AE-Server-Board-S2600CP-Family)
