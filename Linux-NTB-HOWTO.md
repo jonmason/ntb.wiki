@@ -1,9 +1,11 @@
-
 ### NTB HOWTO
 #### BUILD INSTRUCTIONS
 
 #### Clone the git tree
     git clone git://github.com/jonmason/ntb.git
+    or
+    git clone http://github.com/jonmason/ntb.git
+    
 
 ##### Change directory to the git tree
     cd ntb
