@@ -15,12 +15,12 @@
     git checkout -b upstream-stable origin/upstream-stable
 
 ####2. Configure the kernel
-###### Check out for the config directory by 
+###### Check out for the config directory
     ls /boot/
 ##### Then copy the .config file
     cp /boot/config-3.0.0-12-server .config
 
-###### make sure libncurses5-dev is installed or else install it by 
+###### make sure libncurses5-dev is installed or else install it
     sudo apt-get install libncurses5-dev 
 ##### Change the config menu
     make menuconfig
@@ -38,9 +38,9 @@
 ##### Save the config and exit
 
 ####3. Compile the kernel
-###### Check out the number of processors on the system by 
+###### Check out the number of processors on the system
     cat /proc/cpuinfo | grep processor 
-###### Compile and install the kernel (Suppose # of procs = 32) 
+##### Compile and install the kernel (Suppose # of procs = 32) 
     make -j32 && make modules_install install
 
 ##### Reboot and boot into the new kernel
