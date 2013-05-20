@@ -1,9 +1,10 @@
 ### NTB HOWTO
 #### BUILD INSTRUCTIONS
 
-#### Clone the git tree
+####1. Clone the git tree
     git clone git://github.com/jonmason/ntb.git
-    or
+    
+###### If you have problem cloning through git proxy, then use this command
     git clone http://github.com/jonmason/ntb.git
     
 
@@ -13,15 +14,33 @@
 ##### Checkout the latest stable branch
     git checkout -b upstream-stable origin/upstream-stable
 
-##### Configure the kernel
+####2. Configure the kernel
+###### Check out for the config directory by 
+    ls /boot/
+##### Then copy the .config file
     cp /boot/config-3.0.0-12-server .config
-    make menuconfig
-##### Notice that NTB is listed under "-> Device Drivers" as "Intel Non-Transparent Bridge support"
-##### hit 'm' to make this a module
-##### Notice that NTB virtual Ethernet is listed under "-> Device Drivers -> Network device support -> Network core driver support" as "Virtual Ethernet over NTB"
-##### hit 'm' to make this a module
 
-##### Compile the kernel
+###### make sure libncurses5-dev is installed or else install it by 
+    sudo apt-get install libncurses5-dev 
+##### Change the config menu
+    make menuconfig
+
+##### Notice that NTB is listed under 
+######"-> Device Drivers" 
+######as "< > Intel Non-Transparent Bridge support"
+###### hit 'M' to make this a module
+ 
+##### Notice that NTB virtual Ethernet is listed under 
+######"-> Device Drivers -> Network device support -> Network core driver support" 
+######as "< > Virtual Ethernet over NTB"
+###### hit 'M' to make this a module 
+
+##### Save the config and exit
+
+####3. Compile the kernel
+###### Check out the number of processors on the system by 
+    cat /proc/cpuinfo | grep processor 
+###### Compile and install the kernel (Suppose # of procs = 32) 
     make -j32 && make modules_install install
 
 ##### Reboot and boot into the new kernel
