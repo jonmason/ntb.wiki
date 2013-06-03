@@ -10,8 +10,8 @@ The PCI-E Non-transparent bridge hardware is a point-to-point PCI-E bus connecti
 
 ####Systems/motherboards with NTB enabled:
 * [Intel® Server Board S2600CP Family] (http://www.intel.com/content/www/us/en/motherboards/server-motherboards/server-board-s2600cp.html) (**confirmed**)  [HOWTO](https://github.com/jonmason/ntb/wiki/Intel%C2%AE-Server-Board-S2600CP-Family)
-* [Intel® Server System H2312JFJR](http://ark.intel.com/products/56309/Intel-Server-System-H2312JFJR) (requires a modified PCIE riser)
-* [Intel® Server Board S2600JF Family](http://www.intel.com/content/www/us/en/motherboards/server-motherboards/server-board-s2600jf.html) (requires a modified PCIE riser)
+* [Intel® Server System H2312JFJR](http://ark.intel.com/products/56309/Intel-Server-System-H2312JFJR) (requires a non-standard PCIE riser)
+* [Intel® Server Board S2600JF Family](http://www.intel.com/content/www/us/en/motherboards/server-motherboards/server-board-s2600jf.html) (requires a non-standard PCIE riser)
 * [Trenton Systems Board JXT6966](http://www.trentonsystems.com/products/single-board-computers/picmg-13/jxt6966) (unconfirmed)
 
 ### NTB Hardware documentation
