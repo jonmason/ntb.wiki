@@ -12,7 +12,7 @@
     cd ntb
 
 ##### Checkout the latest stable branch
-    git checkout -b upstream-stable origin/upstream-stable
+    git checkout -b ntb origin/ntb
 
 ####2. Configure the kernel
 ###### Check out for the config directory
