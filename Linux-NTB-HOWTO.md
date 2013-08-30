@@ -1,6 +1,10 @@
 ### NTB HOWTO
 #### BUILD INSTRUCTIONS
 
+If you've never compiled a Linux kernel from source, read this 
+[page](https://plus.google.com/106166639023657476261/posts/PHxfFSEwSbE)
+for instructions.
+
 ####1. Clone the git tree
     git clone git://github.com/jonmason/ntb.git
     
