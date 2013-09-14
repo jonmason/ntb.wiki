@@ -1,6 +1,6 @@
 NTB support was added to the BIOS version 01.08.0001.  If BIOS is not at that version (or newer), update the BIOS to the latest version (download from [here](http://downloadcenter.intel.com/Product_Filter.aspx?ProductID=3476&lang=eng&FamilyId=37)).
 
-###To get NTB (in the NTB-NTB configuration) working, you will need to complete the following steps:
+### To get NTB (in the NTB-NTB configuration) working, you will need to complete the following steps:
 
 #### Plug in a External PCI Express Cable to PCIE Adapter Card into Slot #2 of both systems.
 
@@ -22,3 +22,20 @@ When both systems have booted and both drivers are probed, you should see the li
     ntb 0000:00:03.0: Link Width 8, Link Speed 2
 
 Congrats, you have connected your systems via NTB!
+
+### To get NTB (in the NTB-RP configuration) working, you will need to complete the following steps:
+
+In the "standard" configuration, you have this setup:
+
+    System A: Socket 1 NTB = Transparent
+        Socket 2 NTB = Transparent
+    System B: Socket 1 NTB = NTB-RP
+        Socket 2, N/A
+
+There is an issue in the BIOS, and to get this working use the following workaround:
+
+    System A: Socket 1 NTB = Transparent
+        Socket 2 NTB = NTB-RP (doesn't matter if there is a CPU present).
+    System B: Socket 1 NTB = NTB-RP
+        Socket 2, N/A
+
