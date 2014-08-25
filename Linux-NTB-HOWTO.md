@@ -39,7 +39,7 @@ for instructions.
 ######as "< > Virtual Ethernet over NTB"
 ###### hit 'M' to make this a module 
 
-##### The CMA feature must be enabled in order to meet memory alignment requirement of the hardware
+##### The CMA feature must be enabled in order to meet memory alignment requirement of the hardware. Kernel 3.16 or newer is necessary in order to get CMA support on x86. 
 ######"-> Processor type and features
 ######as "[ ] Contiguous Memory Allocator
 ###### hit space to set this option
