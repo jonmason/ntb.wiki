@@ -45,13 +45,13 @@ for instructions.
 ###### hit space to set this option
 ######"-> Device Drivers -> Generic Driver Options
 ######as "[ ] DMA Contiguous Memory Allocator
-##### hit space to set this option
+###### hit space to set this option
 ######as "( ) Size in Mega Bytes
-##### Put in memory BAR size (i.e. 4MB)
+###### Put in memory BAR size (i.e. 4MB)
 ######as "( ) Maximum PAGE_SIZE order of alignment for contiguous buffers
-##### Put in page order size for alignment (i.e. 10 for 4M alignment)
+###### Put in page order size for alignment (i.e. 10 for 4M alignment)
 ######as "( ) Maximum count of the CMA device-private areas
-##### Put in number of CMA areas (i.e. 2 for 2 memory windows)
+###### Put in number of CMA areas (i.e. 2 for 2 memory windows)
 ##### Save the config and exit
 
 ####3. Compile the kernel
