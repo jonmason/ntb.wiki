@@ -1,5 +1,7 @@
 NTB support was added to the BIOS version 01.08.0001.  If BIOS is not at that version (or newer), update the BIOS to the latest version (download from [here](http://downloadcenter.intel.com/Product_Filter.aspx?ProductID=3476&lang=eng&FamilyId=37)).
 
+***WARNING: The S2600CP BIOS does not support NTB BAR size greater than 1M. This is a BIOS restriction. It effectively makes NTB not usable on this platform. There are no future plans to adding proper support on this particular platform. Stay tuned for additional updates. (6/24/2015)
+
 ### To get NTB (in the NTB-NTB configuration) working, you will need to complete the following steps:
 
 #### Plug in a External PCI Express Cable to PCIE Adapter Card into Slot #2 of both systems.
