@@ -27,3 +27,4 @@ If you don't see this and have one of the above processors, then it is most like
 
 
 ### [Linux NTB HOWTO](https://github.com/jonmason/ntb/wiki/Linux-NTB-HOWTO)
+### [Intel NTB Linux Startup Guide](https://github.com/davejiang/linux/wiki/Intel-NTB-Startup-Guide)
