@@ -1,9 +1,3 @@
-### Forward
-If you have never compiled a Linux kernel from source, read 
-this [page](https://plus.google.com/106166639023657476261/posts/PHxfFSEwSbE) for instructions.
-
-----
-
 ### Prerequisites
 You should make sure you have the following installed on your machine:
 * curses - needed for menuconfig step
