@@ -40,7 +40,18 @@ While it is possible to build a kernel on a machine other than the installation 
 
     <pre><code> $ git clone https://github.com/jonmason/ntb.git
     $ cd ntb
-    $ git checkout ntb-next
+    $ git checkout ntb-next</code></pre>
+
+    _TIP_  
+    After you have cloned the repository, you may want to run <code>$ git status</code>
+    and verify that your clone is clean. It should look something like this:  
+    <pre><code> $ git status
+    On branch ntb
+    Your branch is up-to-date with 'origin/ntb'.
+    nothing to commit, working directory clean</code></pre>  
+    If status reports a number of modified files in the working directory, then you may
+    be using a case-insensitive file system (often seen on Mac OS X). The Linux repository
+    requires a case-sensitive file system.
 
 1. Copy the system's current configuration to .config.
 
@@ -223,14 +234,27 @@ While it is possible to build a kernel on a machine other than the installation 
 
     <pre><code>$ make -j8 </code></pre>
 
+    _TIP_  
+    For some make targets, if you run make and get errors that look like the following:
+    <pre><code> ./scripts/gcc-version.sh: line 11: $'\r': command not found
+    ./scripts/gcc-version.sh: line 33: syntax error: unexpected end of file
+    /bin/sh: 1: [: -lt: unexpected operator
+    ./scripts/gcc-goto.sh: line 4: $'\r': command not found</code></pre>  
+    This behavior is likely caused by the clone's files being created with incorrect
+    line termination for Linux. There are many sources of information on this, and
+    how to configure git to use correct line termination. For example, this
+    [github line ending article](https://help.github.com/articles/dealing-with-line-endings/)
+    can get you started.
+
+
 1. Install.
 
     IMPORTANT: Pay special attention to the steps performed as root.
 
-    <pre><code>$ make modules_prepare
-     $ sudo make modules_install
-     $ sudo make headers_install
-     $ sudo make install</pre></code>
+    <pre><code> $ make modules_prepare
+    $ sudo make modules_install
+    $ sudo make headers_install
+    $ sudo make install</pre></code>
 
     If you want, one telltale of the installation is the following:
 
