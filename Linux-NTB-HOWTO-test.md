@@ -68,6 +68,7 @@ of the following operations:
 6. Inbound/Outbound Memory Windows settings
 
 ####NTB Debugging Tool installation and basic usage
+
 The only requirement is to install the driver on at least one NTB node.
 
     # modprobe ntb_tool
@@ -94,8 +95,31 @@ When it's done, there are lots of DebugFS files created at the driver directory:
 Each file corresponds to the specific NTB API method. As one can see the NTB device
 from the listing supports the NTB Doorbell register, four NTB Message and Scratchpad
 registers, up to eight nodes connected to the device ports, ten NTB Inbound/Outbound
-Memory Windows.
+Memory Windows. In general the number of NTB Inbound and Outbound Memory Windows can
+be different for different ports depending on the device internal configuration.
 
-Depending on the functionality some of the listed files can be read- or written-only,
-but some of them permit both operations. Of course the written data should be formatted
-in a special way described in further sections.
+Some of the listed files can be read- or written-only, but some of them permit both
+operations. Of course the written data should be formatted in a special way described
+in further sections.
+
+####NTB Port Debugging Tool Interface
+
+NTB node can have multiple peers connected to it over the NTB device ports. For instance,
+IDT PCIe-switches can have up to eight NTB functions activated and assigned to the device
+ports; Microsemi Switchtec devices can have vast 48 NTB functions assigned to up to 48
+ports. Port number is used to distinguish one peer from another. Since ports can unevenly
+enumerated (like in IDT PCIe-switches) the NTB API provides the port index abstraction,
+which simply enumerates all the available ports excluding the local one. The rest of the
+API methods accept the port index only.
+
+In order to get the local and peerN port numbers one can simply read from the
+corresponding DebugFS files as it shown in the following listing.
+
+    # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/port 
+    12
+    # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/port 
+    0
+
+####NTB Doorbell Debugging Tool Interface
+
+
