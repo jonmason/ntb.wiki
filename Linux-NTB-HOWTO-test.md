@@ -1,12 +1,16 @@
 ### Introduction
 There are several test drivers, which have been created to verify whether the
 NTB hardware/software basics work correctly on a target system:
+
 * NTB Ping-Pong test (drivers/ntb/test/ntb_pingpong.c)
 * NTB Debugging Tool (drivers/ntb/test/ntb_tool.c)
 * NTB Raw Performance test ((drivers/ntb/test/ntb_perf.c))
+
 Additionally there is a bash-script, which can be used to automate the sequential tests
 execution and results verification:
+
 * NTB test shell-script (tools/testing/selftests/ntb/ntb_test.sh)
+
 Although the last one requires the NTB nodes being either connected over Ethernet or
 being available on a single domain.
 ----
