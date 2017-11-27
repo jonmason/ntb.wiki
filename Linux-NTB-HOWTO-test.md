@@ -1,4 +1,4 @@
-### Introduction
+###Introduction
 There are several test drivers, which have been created to verify whether the
 NTB hardware/software basics work correctly on a target system:
 
@@ -16,7 +16,7 @@ being available on a single domain.
 
 ----
 
-### NTB Ping-Pong test
+###NTB Ping-Pong test
 The Ping-Pong test has been developed to verify the NTB link, doorbell,
 scratchpad/message interfaces. The main idea was to perform an infinite loop of
 data send/recv operations and remote nodes notification by setting a
@@ -46,7 +46,7 @@ node:
 
 ----
 
-### NTB Debugging Tool
+###NTB Debugging Tool
 NTB API is pretty much complex. It consists of about 47 kernel methods, three callbacks
 executed within IRQ context and other traditional functions. All of them together almost
 completely cover the NTB hardware facilities so the higher level driver developer doesn't
@@ -257,4 +257,67 @@ enabled for the specific peer device just by reading from one.
 
 ####NTB Memory Windows Debugging Tool Interface
 
+Finally when the NTB link got up, the NTB Memory Windows can be configured and used.
+NTB Memory Windows are a technology to perform an IO operations with remote preallocated
+DMA memory buffer. Obviously the memory buffer size and address restrictions are NTB
+hardware specific. The NTB API provides the corresponding methods to satisfy them and
+properly set the NTB Memory Windows up.
 
+The general algorithm of the NTB Memory Window configuration is:
+
+1. Allocate a memory buffer in accordance with the NTB Memory Window restriction
+(inbound memory window)
+2. Set DMA translation address of the allocated buffer (it can be set on the local
+or remote node depending on the NTB hardware realization)
+3. Map NTB Memory Window (outbound memory window)
+
+Since the second step is hardware specific, the NTB API provides methods for both
+types. In order to make the client driver code portable, one should accordingly use
+all these methods.
+
+NTB Debugging Tool hides most of the NTB Memory Windows configuration complexity
+behind a set of DebugFS files. So one should just allocate an inbound memory buffer
+by writing to the corresponding file. Then get it translation address and set the
+peer outbound NTB Memory Window by using it on the peer side. See the next listing
+for details.
+
+    local # echo 65536 > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer0/mw_trans0 
+    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer0/mw_trans0 
+    Inbound MW      0
+    Port            0 (0)
+    Window Address  0xa6030000
+    DMA Address     0x0000000006030000
+    Window Size     0x0000000000010000[p]
+    Alignment       0x0000000000000004[p]
+    Size Alignment  0x0000000000000001[p]
+    Size Max        0x0000000000100000[p]
+    peer # echo 0x0000000006030000:65536 > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw_trans0 
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw_trans0 
+    Outbound MW:            0
+    Port attached           12 (0)
+    Virtual address         0xae000000
+    Phys Address            0x000000000e000000[p]
+    Mapping Size            0x0000000000100000[p]
+    Translation Address     0x0000000006030000
+    Window Size             0x0000000000010000[p]
+
+From now the peer can perform the IO operations to the locally allocated memory buffer.
+NTB Debugging Tool exposes the DebugFS files so to have the data read/written from/to
+them. The next listing shows the way the IO can be done.
+
+    local # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 | hexdump -C
+    *
+    local # echo "Hello, peer!" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 
+    local # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 | hexdump -C
+    00000000  48 65 6c 6c 6f 2c 20 70  65 65 72 21 0a           |Hello, peer!.|
+    peer # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw0 | hexdump -C
+    00000000  48 65 6c 6c 6f 2c 20 70  65 65 72 21 0a           |Hello, peer!.|
+    peer # echo "Hello, local!" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw0 
+    peer # head -c 14 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw0 | hexdump -C
+    00000000  48 65 6c 6c 6f 2c 20 6c  6f 63 61 6c 21 0a        |Hello, local!.|
+    local # head -c 14 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 | hexdump -C
+    00000000  48 65 6c 6c 6f 2c 20 6c  6f 63 61 6c 21 0a        |Hello, local!.|
+
+----
+
+###NTB Raw Performance test
