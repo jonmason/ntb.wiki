@@ -321,3 +321,50 @@ them. The next listing shows the way the IO can be done.
 ----
 
 ### NTB Raw Performance test
+
+When NTB Memory Windows are configured the first question one would ask how fast the
+IO operations actually work. The NTB Raw Performance test driver has bee developed to
+measure the write operation only speed without the send data verification. So the test
+is simple: measure the time of sequential write operations to the outbound NTB Memory
+Windows. There are no data delivery acknowledgement or integrity. It's just raw test.
+
+#### NTB Raw Performance Test driver installation and usage
+
+    local # modprobe ntb_perf max_mw_size=0 chunk_order=19 total_order=30 use_dma=0
+
+where max_mw_size - the maximum size of allocated memory window, chunk_order - size order of
+data written at one iteration (2^value bytes), total_order - total data order (2^value bytes),
+use_dma - flag of DMA usage to transfer data.
+
+In order to start the NTB Raw Performance test one need to write the peer index to the
+"run" DebugFS file of the driver. The index can be find in the data read from the "info".
+See the next listing for an example.
+
+    local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/info 
+        Performance measuring tool info:
+
+    Local port 12, Global index 1
+    Test status: idle
+    Port 0 (0), Global index 0:
+            Link status: up
+            Out buffer addr 0xaa000000
+            Out buffer size 0x0000000000100000
+            Out buffer xlat 0x0000000000000000[p]
+            In buffer addr 0xa6100000
+            In buffer size 0x0000000000100000
+            In buffer xlat 0x0000000006100000[p]
+    local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run
+    local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
+    local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
+        Peer 0 test statistics:
+    0: copied 1073741824 bytes in 34256902 usecs, 31 MBytes/s
+
+Additionally the number of simultaneously run and performing the write operation
+kernel threads can be changed via the DebugFS file "threads_count".
+
+    local # echo 2 > /sys/kernel/debug/ntb_perf/0000:01:00.0/threads_count
+    local # echo 0 > /sys/kernel/debug/ntb_perf/0000\:01\:00.0/run 
+    local # cat /sys/kernel/debug/ntb_perf/0000\:01\:00.0/run 
+        Peer 0 test statistics:
+    0: copied 1073741824 bytes in 68211718 usecs, 15 MBytes/s
+    1: copied 1073741824 bytes in 68254379 usecs, 15 MBytes/s
