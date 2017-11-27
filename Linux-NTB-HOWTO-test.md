@@ -57,8 +57,8 @@ named NTB Debugging Tool.
 
 Since the NTB Debugging Tool interface is mostly based on the NTB API it's highly recommended
 to study the last one first. The detailed description of the API can be found in the
-in-code documentation of the file include/linux/ntb.h . It's worth to note that the NTB API
-declares the following operations:
+in-code documentation of the file include/linux/ntb.h . The NTB API defined in the file consists
+of the following operations:
 
 1. Device ports mapping information
 2. Doorbell and doorbell mask bits set/get/clear methods
@@ -67,7 +67,7 @@ declares the following operations:
 5. NTB link up/down methods
 6. Inbound/Outbound Memory Windows settings
 
-####NTB Debugging Tool installation and usage
+####NTB Debugging Tool installation and basic usage
 The only requirement is to install the driver on at least one NTB node.
 
     # modprobe ntb_tool
@@ -81,11 +81,21 @@ When it's done, there are lots of DebugFS files created at the driver directory:
     db_valid_mask  msg_event      peer1/         peer_db        spad3
     link           msg_inbits     peer2/         peer_db_mask
     msg0           msg_mask       peer3/         port
+    # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0
+    link           mw_trans2      peer_mw_trans0 peer_mw_trans8
+    link_event     mw_trans3      peer_mw_trans1 peer_mw_trans9
+    msg0           mw_trans4      peer_mw_trans2 port
+    msg1           mw_trans5      peer_mw_trans3 spad0
+    msg2           mw_trans6      peer_mw_trans4 spad1
+    msg3           mw_trans7      peer_mw_trans5 spad2
+    mw_trans0      mw_trans8      peer_mw_trans6 spad3
+    mw_trans1      mw_trans9      peer_mw_trans7
 
 Each file corresponds to the specific NTB API method. As one can see the NTB device
 from the listing supports the NTB Doorbell register, four NTB Message and Scratchpad
-registers, up to eight nodes connected to the device ports.
+registers, up to eight nodes connected to the device ports, ten NTB Inbound/Outbound
+Memory Windows.
 
 Depending on the functionality some of the listed files can be read- or written-only,
-but some of them permit both operations. Of course the written data should be in
-format in a special way described in further sections.
+but some of them permit both operations. Of course the written data should be formatted
+in a special way described in further sections.
