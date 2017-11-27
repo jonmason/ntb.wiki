@@ -124,7 +124,7 @@ corresponding DebugFS files as it shown in the following listing.
 
 It is mandatory for NTB hardware to have the NTB Doorbell register, which can be
 used to notify local or peer device of some specific events defined by the client
-drivers logic. According to the NTB API Doorbell registers are 64bits wide with
+drivers logic. According to the NTB API Doorbell registers are 64-bits wide with
 ability to set and clear certain bits. Some of the bits can be masked from
 generating the NTB Doorbell IRQs.
 
@@ -164,3 +164,97 @@ call shall be unblocked. See the next listing for details.
     Got NTB Doorbell event
 
 ####NTB Scratchpads Debugging Tool Interface
+
+NTB Scratchpads are the just 32-bits wide registers used to random data exchange. So the
+interface is pretty much simple. It consists of just read and write operations from/to
+local and peer registers.
+
+    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/spad0
+    0x0
+    local # echo "0x01020304" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer0/spad0
+    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/spad0
+    0x01020304
+
+Since local NTB Scratchpads are read/write available for all the possible peer devices,
+it's up to the client driver developer to implement some arbitration so to prevent the
+race condition between the remote nodes.
+
+####NTB Messages Debugging Tool Interface
+
+NTB Message registers are a bit more complex than NTB Scratchpads even though they are
+usually used for the same purpose. Aside from the data exchange, they provide the
+arbitration interface to prevent the race condition between the remote nodes. NTB Message
+registers are also 32-bits wide. In addition to that there is a status register, which
+is used to notify the local node of incoming data as well as a failure of the outgoing
+data write operation.
+
+The NTB Message status register got mixed oncoming and outgoing status bits. So in order
+to distinguish one from another, there are special NTB API methods
+
+    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/msg_inbits 
+    0xf0000
+    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/msg_outbits 
+    0xf
+
+As one can see 0xf0000 bits of the NTB Message status register reflects the incoming
+data events, but 0xf bits - the failures of the outgoing data transfer.
+
+The demonstration of the NTB Message registers is presented in the next listing. We check
+the peer device NTB Message status register, then we send some random data to the device with
+local port index 0, then we check local and peer status registers and read the incoming data
+on the peer, which is supposed to be the same as the sent one.
+
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts
+    0x0
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts
+    0x0
+    local # echo "0x01020304" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/msg0
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
+    0x0
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
+    0x10000
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
+    0x01020304<-3
+
+As one can see the transfer has been successfully performed. The peer has been notified
+of the data sent by the local node, which got index 3 within the peer ports indexes.
+
+If we try to send a new data to the same peer, we'll fail, since the peer still hasn't
+cleared the corresponding NTB Message status bit.
+
+    local # echo "0x04030201" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/msg0 
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
+    0x1
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
+    0x01020304<-3
+
+As soon as we cleared the NTB Message incoming data bit, the transfer shall succeed.
+
+    peer # echo "c 0x10000" > /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
+    0x0
+    local # echo "0x04030201" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/msg0
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
+    0x04030201<-3
+
+####NTB Link Settings Debugging Tool Interface
+
+The main NTB devices ability is the interface to perform the read/write operation
+from/to the remote device memory through the MMIO area. But before it can be used
+the NTB link should be correspondingly configured. NTB API hides all the possible
+complex configurations behind the simple NTB link enable/disable methods.
+
+NTB Debugging Tool provides the DebugFS files to manually set the link up/down by
+writing a bool value to the them. Similarly one can check whether the NTB link is
+enabled for the specific peer device just by reading from one.
+
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/link
+    N
+    local # echo Y > /sys/kernel/debug/ntb_tool/0000:01:00.0/link
+    peer # echo Y > /sys/kernel/debug/ntb_tool/0000:01:00.0/link
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/link
+    Y
+
+####NTB Memory Windows Debugging Tool Interface
+
+
