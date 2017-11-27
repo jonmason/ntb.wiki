@@ -1,4 +1,4 @@
-###Introduction
+### Introduction
 There are several test drivers, which have been created to verify whether the
 NTB hardware/software basics work correctly on a target system:
 
@@ -16,7 +16,7 @@ being available on a single domain.
 
 ----
 
-###NTB Ping-Pong test
+### NTB Ping-Pong test
 The Ping-Pong test has been developed to verify the NTB link, doorbell,
 scratchpad/message interfaces. The main idea was to perform an infinite loop of
 data send/recv operations and remote nodes notification by setting a
@@ -32,7 +32,7 @@ notification NTB Doorbell bit assigned. Sketch of the algorithm looks as follows
 
 Such design causes the Ping-Pong infinite loop between all sequential NTB nodes.
 
-####NTB Ping-Pong test driver installation and usage
+#### NTB Ping-Pong test driver installation and usage
 
     local # modprobe ntb_pingpong delay_ms=1000 unsafe=1
 
@@ -46,7 +46,7 @@ node:
 
 ----
 
-###NTB Debugging Tool
+### NTB Debugging Tool
 NTB API is pretty much complex. It consists of about 47 kernel methods, three callbacks
 executed within IRQ context and other traditional functions. All of them together almost
 completely cover the NTB hardware facilities so the higher level driver developer doesn't
@@ -67,7 +67,7 @@ of the following operations:
 5. NTB link up/down methods
 6. Inbound/Outbound Memory Windows settings
 
-####NTB Debugging Tool installation and basic usage
+#### NTB Debugging Tool installation and basic usage
 
 The only requirement is to install the driver on at least one NTB node.
 
@@ -102,7 +102,7 @@ Some of the listed files can be read- or written-only, but some of them permit b
 operations. Of course the written data should be formatted in a special way described
 in further sections.
 
-####NTB Port Debugging Tool Interface
+#### NTB Port Debugging Tool Interface
 
 NTB node can have multiple peers connected to it over the NTB device ports. For instance,
 IDT PCIe-switches can have up to eight NTB functions activated and assigned to the device
@@ -120,7 +120,7 @@ corresponding DebugFS files as it shown in the following listing.
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/port 
     0
 
-####NTB Doorbell Debugging Tool Interface
+#### NTB Doorbell Debugging Tool Interface
 
 It is mandatory for NTB hardware to have the NTB Doorbell register, which can be
 used to notify local or peer device of some specific events defined by the client
@@ -163,7 +163,7 @@ call shall be unblocked. See the next listing for details.
     remote # echo "0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_event && echo "Got NTB Doorbell event"
     Got NTB Doorbell event
 
-####NTB Scratchpads Debugging Tool Interface
+#### NTB Scratchpads Debugging Tool Interface
 
 NTB Scratchpads are the just 32-bits wide registers used to random data exchange. So the
 interface is pretty much simple. It consists of just read and write operations from/to
@@ -179,7 +179,7 @@ Since local NTB Scratchpads are read/write available for all the possible peer d
 it's up to the client driver developer to implement some arbitration so to prevent the
 race condition between the remote nodes.
 
-####NTB Messages Debugging Tool Interface
+#### NTB Messages Debugging Tool Interface
 
 NTB Message registers are a bit more complex than NTB Scratchpads even though they are
 usually used for the same purpose. Aside from the data exchange, they provide the
@@ -237,7 +237,7 @@ As soon as we cleared the NTB Message incoming data bit, the transfer shall succ
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
     0x04030201<-3
 
-####NTB Link Settings Debugging Tool Interface
+#### NTB Link Settings Debugging Tool Interface
 
 The main NTB devices ability is the interface to perform the read/write operation
 from/to the remote device memory through the MMIO area. But before it can be used
@@ -255,7 +255,7 @@ enabled for the specific peer device just by reading from one.
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/link
     Y
 
-####NTB Memory Windows Debugging Tool Interface
+#### NTB Memory Windows Debugging Tool Interface
 
 Finally when the NTB link got up, the NTB Memory Windows can be configured and used.
 NTB Memory Windows are a technology to perform an IO operations with remote preallocated
@@ -320,4 +320,4 @@ them. The next listing shows the way the IO can be done.
 
 ----
 
-###NTB Raw Performance test
+### NTB Raw Performance test
