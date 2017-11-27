@@ -55,6 +55,18 @@ have some user-space test tool, which would help to make sure the NTB hardware d
 consistently implements all the necessary API callbacks. Such driver has been created and
 named NTB Debugging Tool.
 
+Since the NTB Debugging Tool interface is mostly based on the NTB API it's highly recommended
+to study the last one first. The detailed description of the API can be found in the
+in-code documentation of the file include/linux/ntb.h . It's worth to note that the NTB API
+declares the following operations:
+
+    1) Device ports mapping information
+    2) Doorbell and doorbell mask bits set/get/clear methods
+    3) Scratchpad read/write methods (optional)
+    4) Message registers read/write methods and Messages status set/get/clear methods (optional)
+    5) NTB link up/down methods
+    6) Inbound/Outbound Memory Windows settings
+
 ####NTB Debugging Tool installation and usage
 The only requirement is to install the driver on at least one NTB node.
 
@@ -63,14 +75,17 @@ The only requirement is to install the driver on at least one NTB node.
 When it's done, there are lots of DebugFS files created at the driver directory:
 
     # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/
-    db             msg1           msg_outbits    peer4/         port
-    db_event       msg2           msg_sts        peer5/         spad0
-    db_mask        msg3           peer0/         peer6/         spad1
-    db_valid_mask  msg_event      peer1/         peer7/         spad2
-    link           msg_inbits     peer2/         peer_db        spad3
-    msg0           msg_mask       peer3/         peer_db_mask
+    db             msg1           msg_outbits    peer4/         spad0
+    db_event       msg2           msg_sts        peer5/         spad1
+    db_mask        msg3           peer0/         peer6/         spad2
+    db_valid_mask  msg_event      peer1/         peer_db        spad3
+    link           msg_inbits     peer2/         peer_db_mask
+    msg0           msg_mask       peer3/         port
 
-Each file corresponds to a specific NTB API method. As one can see the NTB device
-supports the NTB Doorbells register, four NTB Message and Scratchpad registers,
-up to eight nodes connected to the device ports.
+Each file corresponds to the specific NTB API method. As one can see the NTB device
+from the listing supports the NTB Doorbell register, four NTB Message and Scratchpad
+registers, up to eight nodes connected to the device ports.
 
+Depending on the functionality some of the listed files can be read- or written-only,
+but some of them permit both operations. Of course the written data should be in
+format in a special way described in further sections.
