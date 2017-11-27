@@ -13,6 +13,7 @@ execution and results verification:
 
 Although the last one requires the NTB nodes being either connected over Ethernet or
 being available on a single domain.
+
 ----
 
 ### NTB Ping-Pong test
@@ -42,4 +43,6 @@ node:
 
     # cat /sys/kernel/debug/ntb_pingpong/0000:01:00.0/count 
     238
+
+### NTB Debugging Tool
 
