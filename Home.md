@@ -33,7 +33,7 @@ The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting
     00:03.0 Bridge: Intel Corporation Sandy Bridge Non-Transparent Bridge (rev 06)
     03:00.0 PCI bridge: Integrated Device Technology, Inc. [IDT] PES32NT8AG2 (rev 02)
 
-If you don't see this and have one of the above processors, then it is most likely not enabled in the BIOS.
+If you don't see this and have one of the above processors/chip, then it is most likely either not enabled in the BIOS or via chip settings.
 
 ### [Linux NTB HOWTO](https://github.com/jonmason/ntb/wiki/Linux-NTB-HOWTO)
 ### [Intel NTB Linux Startup Guide](https://github.com/davejiang/linux/wiki/Intel-NTB-Startup-Guide)
