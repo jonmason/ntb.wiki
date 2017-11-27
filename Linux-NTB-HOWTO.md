@@ -121,10 +121,11 @@ While it is possible to build a kernel on a machine other than the installation 
 
         To exclude all other modules, press 'N' for each line.
 
-        As another example, if you are using Switchtec hardware and
+        As another example, if you are using IDT/Switchtec hardware and
         desire all of the debug modules, then press 'M' for the
         following:
 
+        * IDT PCIe-switch Non-Transparent Bridge support
         * Microsemi Switchtec Non-Transparent Bridge Support
         * NTB Ping Pong Test Client
         * NTB Debugging Tool Test Client
