@@ -4,7 +4,7 @@ NTB hardware/software basics work correctly on a target system:
 
 * NTB Ping-Pong test (drivers/ntb/test/ntb_pingpong.c)
 * NTB Debugging Tool (drivers/ntb/test/ntb_tool.c)
-* NTB Raw Performance test ((drivers/ntb/test/ntb_perf.c))
+* NTB Raw Performance test (drivers/ntb/test/ntb_perf.c)
 
 Additionally there is a bash-script, which can be used to automate the sequential tests
 execution and results verification:
@@ -34,14 +34,14 @@ Such design causes the Ping-Pong infinite loop between all sequential NTB nodes.
 
 ####NTB Ping-Pong test driver installation and usage
 
-    # modprobe ntb_pingpong delay_ms=1000 unsafe=1
+    local # modprobe ntb_pingpong delay_ms=1000 unsafe=1
 
 where delay_ms - is timeout in ms between pong and ping events, unsafe - flag of
 the test execution even if NTB Doorbell or Scratchpads can't be safely used.
 Number of pongs a local domain received can be retrieved by reading from DebugFS
 node:
 
-    # cat /sys/kernel/debug/ntb_pingpong/0000:01:00.0/count 
+    local # cat /sys/kernel/debug/ntb_pingpong/0000:01:00.0/count 
     238
 
 ----
@@ -71,18 +71,18 @@ of the following operations:
 
 The only requirement is to install the driver on at least one NTB node.
 
-    # modprobe ntb_tool
+    local # modprobe ntb_tool
 
 When it's done, there are lots of DebugFS files created at the driver directory:
 
-    # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/
+    local # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/
     db             msg1           msg_outbits    peer4/         spad0
     db_event       msg2           msg_sts        peer5/         spad1
     db_mask        msg3           peer0/         peer6/         spad2
     db_valid_mask  msg_event      peer1/         peer_db        spad3
     link           msg_inbits     peer2/         peer_db_mask
     msg0           msg_mask       peer3/         port
-    # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0
+    local # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0
     link           mw_trans2      peer_mw_trans0 peer_mw_trans8
     link_event     mw_trans3      peer_mw_trans1 peer_mw_trans9
     msg0           mw_trans4      peer_mw_trans2 port
@@ -115,11 +115,52 @@ API methods accept the port index only.
 In order to get the local and peerN port numbers one can simply read from the
 corresponding DebugFS files as it shown in the following listing.
 
-    # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/port 
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/port 
     12
-    # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/port 
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/port 
     0
 
 ####NTB Doorbell Debugging Tool Interface
 
+It is mandatory for NTB hardware to have the NTB Doorbell register, which can be
+used to notify local or peer device of some specific events defined by the client
+drivers logic. According to the NTB API Doorbell registers are 64bits wide with
+ability to set and clear certain bits. Some of the bits can be masked from
+generating the NTB Doorbell IRQs.
 
+Since NTB devices can have different NTB Doorbell configuration, the special API
+method can be used to retrieve valid NTB Doorbell bits:
+
+    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db_valid_mask
+    0xffffffff
+
+Each set bit in the output data corresponds to the valid NTB Doorbell bit.
+
+NTB Doorbell and Doorbell mask bits can be set by writing a command of format
+"s 0x<bits to set>" to the corresponding file. The clear command got the format
+"s 0x<bits to set>". So in order to read the local NTB Doorbell, set the very
+first bit of peer NTB Doorbell, then get and clear it on the peer side, one
+should perform the
+commands from the next listing:
+
+    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
+    0x0
+    local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer_db
+    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
+    0x1
+    peer # echo "c 0x1" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
+    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
+    0x0
+
+There is a way to block the console unless an NTB Doorbell event retrieved.
+First of all the NTB Doorbell Event mask should be cleared, then desired
+NTB Doorbell bits field should be written to the "db_event" file. When the
+corresponding unmasked bits are set in the NTB Doorbell register the last write
+call shall be unblocked. See the next listing for details.
+
+    remote # echo "c 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_mask
+    local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer_db
+    remote # echo "0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_event && echo "Got NTB Doorbell event"
+    Got NTB Doorbell event
+
+####NTB Scratchpads Debugging Tool Interface
