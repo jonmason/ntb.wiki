@@ -17,8 +17,8 @@ The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting
 * [Trenton Systems Board JXT6966](http://www.trentonsystems.com/products/single-board-computers/picmg-13/jxt6966) (unconfirmed)
 
 #### IDT® PCIe switches with available NTB function:
-* IDT® 89HPES8NT2/89HPES16NT2/89HPES16NT2/89HPES12NT3/89HPES24NT3 series (unsupported at the moment)
-* IDT® 89HPES24NT6/89HPES32NT8/89HPES12NT12/89HPES16NT16/89HPES24NT24/89HPES32NT24 series (supports up to 8 NTB endpoints)
+* IDT® 89HPES8NT2, 89HPES16NT2, 89HPES16NT2, 89HPES12NT3, 89HPES24NT3 series (unsupported at the moment)
+* IDT® 89HPES24NT6, 89HPES32NT8, 89HPES12NT12, 89HPES16NT16, 89HPES24NT24, 89HPES32NT24 series (supports up to 8 NTB endpoints)
 
 ####IDT® system boards with NTB enabled:
 * [IDT® EB-LOGAN-19 Evaluation Board family](https://www.idt.com/products/interface-connectivity/pci-express-solutions/pci-express-switches/89ktpes16nt16g2-evaluation-board-sdk-89h16nt16g2)
