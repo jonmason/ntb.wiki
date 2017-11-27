@@ -35,5 +35,5 @@ The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting
 
 If you don't see this and have one of the above processors/chip, then it is most likely either not enabled in the BIOS or via chip settings.
 
-### [Linux NTB HOWTO build and install](https://github.com/jonmason/ntb/wiki/Linux-NTB-HOWTO)
+### [Linux NTB HOWTO build and install](https://github.com/jonmason/ntb/wiki/Linux-NTB-HOWTO-build-and-install)
 ### [Intel NTB Linux Startup Guide](https://github.com/davejiang/linux/wiki/Intel-NTB-Startup-Guide)
