@@ -363,8 +363,8 @@ Additionally the number of simultaneously run and performing the write operation
 kernel threads can be changed via the DebugFS file "threads_count".
 
     local # echo 2 > /sys/kernel/debug/ntb_perf/0000:01:00.0/threads_count
-    local # echo 0 > /sys/kernel/debug/ntb_perf/0000\:01\:00.0/run 
-    local # cat /sys/kernel/debug/ntb_perf/0000\:01\:00.0/run 
+    local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
+    local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
         Peer 0 test statistics:
     0: copied 1073741824 bytes in 68211718 usecs, 15 MBytes/s
     1: copied 1073741824 bytes in 68254379 usecs, 15 MBytes/s
