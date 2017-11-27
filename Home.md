@@ -10,7 +10,7 @@ The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting
 * Intel® Xeon® Processor E5v3 Series
 * Intel® Atom™ Processor S1200 series
 
-####Intel® systems/motherboards with NTB enabled:
+#### Intel® systems/motherboards with NTB enabled:
 * [Intel® Server Board S2600CP Family](http://www.intel.com/content/www/us/en/motherboards/server-motherboards/server-board-s2600cp.html) (**confirmed**) [HOWTO](https://github.com/jonmason/ntb/wiki/Intel%C2%AE-Server-Board-S2600CP-Family)
 * [Intel® Server System H2312JFJR](http://ark.intel.com/products/56309/Intel-Server-System-H2312JFJR) (requires a non-standard PCIE riser)
 * [Intel® Server Board S2600JF Family](http://www.intel.com/content/www/us/en/motherboards/server-motherboards/server-board-s2600jf.html) (requires a non-standard PCIE riser)
@@ -20,7 +20,7 @@ The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting
 * IDT® 89HPES8NT2, 89HPES16NT2, 89HPES16NT2, 89HPES12NT3, 89HPES24NT3 series (unsupported at the moment)
 * IDT® 89HPES24NT6, 89HPES32NT8, 89HPES12NT12, 89HPES16NT16, 89HPES24NT24, 89HPES32NT24 series (supports up to 8 NTB endpoints)
 
-####IDT® system boards with NTB enabled:
+#### IDT® system boards with NTB enabled:
 * [IDT® EB-LOGAN-19 Evaluation Board family](https://www.idt.com/products/interface-connectivity/pci-express-solutions/pci-express-switches/89ktpes16nt16g2-evaluation-board-sdk-89h16nt16g2)
 
 ### NTB Hardware documentation
@@ -36,4 +36,5 @@ The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting
 If you don't see this and have one of the above processors/chip, then it is most likely either not enabled in the BIOS or via chip settings.
 
 ### [Linux NTB HOWTO build and install](https://github.com/jonmason/ntb/wiki/Linux-NTB-HOWTO-build-and-install)
+### [Linux NTB HOWTO test](https://github.com/jonmason/ntb/wiki/Linux-NTB-HOWTO-test)
 ### [Intel NTB Linux Startup Guide](https://github.com/davejiang/linux/wiki/Intel-NTB-Startup-Guide)
