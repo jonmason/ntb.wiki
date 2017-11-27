@@ -60,12 +60,12 @@ to study the last one first. The detailed description of the API can be found in
 in-code documentation of the file include/linux/ntb.h . It's worth to note that the NTB API
 declares the following operations:
 
-    1) Device ports mapping information
-    2) Doorbell and doorbell mask bits set/get/clear methods
-    3) Scratchpad read/write methods (optional)
-    4) Message registers read/write methods and Messages status set/get/clear methods (optional)
-    5) NTB link up/down methods
-    6) Inbound/Outbound Memory Windows settings
+1. Device ports mapping information
+2. Doorbell and doorbell mask bits set/get/clear methods
+3. Scratchpad read/write methods (optional)
+4. Message registers read/write methods and Messages status set/get/clear methods (optional)
+5. NTB link up/down methods
+6. Inbound/Outbound Memory Windows settings
 
 ####NTB Debugging Tool installation and usage
 The only requirement is to install the driver on at least one NTB node.
