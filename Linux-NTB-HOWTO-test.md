@@ -44,5 +44,33 @@ node:
     # cat /sys/kernel/debug/ntb_pingpong/0000:01:00.0/count 
     238
 
+----
+
 ### NTB Debugging Tool
+NTB API is pretty much complex. It consists of about 47 kernel methods, three callbacks
+executed within IRQ context and other traditional functions. All of them together almost
+completely cover the NTB hardware facilities so the higher level driver developer doesn't
+need to work on device level. Since NTB API is used within the kernel only, it's handy to
+have some user-space test tool, which would help to make sure the NTB hardware driver
+consistently implements all the necessary API callbacks. Such driver has been created and
+named NTB Debugging Tool.
+
+####NTB Debugging Tool installation and usage
+The only requirement is to install the driver on at least one NTB node.
+
+    # modprobe ntb_tool
+
+When it's done, there are lots of DebugFS files created at the driver directory:
+
+    # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/
+    db             msg1           msg_outbits    peer4/         port
+    db_event       msg2           msg_sts        peer5/         spad0
+    db_mask        msg3           peer0/         peer6/         spad1
+    db_valid_mask  msg_event      peer1/         peer7/         spad2
+    link           msg_inbits     peer2/         peer_db        spad3
+    msg0           msg_mask       peer3/         peer_db_mask
+
+Each file corresponds to a specific NTB API method. As one can see the NTB device
+supports the NTB Doorbells register, four NTB Message and Scratchpad registers,
+up to eight nodes connected to the device ports.
 
