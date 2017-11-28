@@ -12,8 +12,8 @@ execution and results verification:
 
 * NTB test shell-script (tools/testing/selftests/ntb/ntb_test.sh)
 
-Although the last one requires the NTB nodes being either connected over Ethernet or
-being available on a single domain.
+Although the last one requires the systems with NTB devices being either connected over
+Ethernet or the NTB devices located within a single PCIe-bus domain.
 
 ----
 
@@ -25,14 +25,15 @@ data send/recv operations and remote nodes notification by setting a
 corresponding doorbell bit. Test starts on NTB link up event which causes an initial
 ping operation by writing some number to NTB Scratchpad/Message registers and by setting
 the corresponding NTB Doorbell bit. When incoming NTB doorbell event happens (it's called
-pong event) the local NTB node reads scratchpad/message registers and executes a timer
+pong event) the local driver reads scratchpad/message registers and executes a timer
 with a predefined timeout. The described ping operation is performed when the timer
-expires. Each domain determines it unique index so to have the corresponding
-notification NTB Doorbell bit assigned. Sketch of the algorithm looks as follows:
+expires. Each NTB domain determines it unique global index so to have the corresponding
+NTB Doorbell notification bit assigned. Sketch of the algorithm looks as follows:
 
     -> Node 0 (pong, timeout, ping) -> Node 1 (pong, timeout, ping) -> ... -> Node 0 
 
-Such design causes the Ping-Pong infinite loop between all sequential NTB nodes.
+Such design causes the sequential Ping-Pong infinite loop between all connected to NTB
+systems.
 
 #### NTB Ping-Pong test driver installation and usage
 
@@ -71,7 +72,7 @@ of the following operations:
 
 #### NTB Debugging Tool installation and basic usage
 
-The only requirement is to install the driver on at least one NTB node.
+The only requirement is to install the driver on at least two connected to NTB systems.
 
     local # modprobe ntb_tool
 
@@ -106,13 +107,13 @@ in further sections.
 
 #### NTB Port Debugging Tool Interface
 
-NTB node can have multiple peers connected to it over the NTB device ports. For instance,
-IDT PCIe-switches can have up to eight NTB functions activated and assigned to the device
-ports; Microsemi Switchtec devices can have vast 48 NTB functions assigned to up to 48
-ports. Port number is used to distinguish one peer from another. Since ports can unevenly
-enumerated (like in IDT PCIe-switches) the NTB API provides the port index abstraction,
-which simply enumerates all the available ports excluding the local one. The rest of the
-API methods accept the port index only.
+There are multiple peers can have access to the local system over the NTB device ports.
+For instance, IDT PCIe-switches can have up to eight NTB functions activated and assigned
+to the device ports; Microsemi Switchtec devices can have vast 48 NTB functions assigned
+to up to 48 ports. Port number is used to distinguish one peer from another. Since ports
+can unevenly enumerated (like in IDT PCIe-switches) the NTB API provides the port index
+abstraction, which simply enumerates all the available ports excluding the local one.
+The rest of the API methods accept the port index (pidx) only.
 
 In order to get the local and peerN port numbers one can simply read from the
 corresponding DebugFS files as it shown in the following listing.
@@ -391,7 +392,7 @@ it should be executed like it's shown in the next listing.
 where first and second arguments are the NTB device names of the local and remote
 devices. By default the script assumes, that both devices are available on the
 local system. In this way you don't need to have network properly setup. But if
-you are going to test the NTB nodes located on the separate hosts you need to have
+you are going to test the NTB devices located on separate hosts you need to have
 them connected over Ethernet network with ssh key-based authentication configured.
 In this way, the typical command of the script execution may look as follows.
 
