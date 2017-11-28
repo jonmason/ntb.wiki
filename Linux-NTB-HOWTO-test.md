@@ -1,4 +1,5 @@
 ### Introduction
+
 There are several test drivers, which have been created to verify whether the
 NTB hardware/software basics work correctly on a target system:
 
@@ -17,6 +18,7 @@ being available on a single domain.
 ----
 
 ### NTB Ping-Pong test
+
 The Ping-Pong test has been developed to verify the NTB link, doorbell,
 scratchpad/message interfaces. The main idea was to perform an infinite loop of
 data send/recv operations and remote nodes notification by setting a
@@ -131,7 +133,7 @@ generating the NTB Doorbell IRQs.
 Since NTB devices can have different NTB Doorbell configuration, the special API
 method can be used to retrieve valid NTB Doorbell bits:
 
-    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db_valid_mask
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db_valid_mask
     0xffffffff
 
 Each set bit in the output data corresponds to the valid NTB Doorbell bit.
@@ -143,13 +145,13 @@ first bit of peer NTB Doorbell, then get and clear it on the peer side, one
 should perform the
 commands from the next listing:
 
-    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db
     0x0
-    local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer_db
-    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
+    local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer_db
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db
     0x1
-    peer # echo "c 0x1" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
-    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/db
+    peer # echo "c 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db
     0x0
 
 There is a way to block the console unless an NTB Doorbell event retrieved.
@@ -159,7 +161,7 @@ corresponding unmasked bits are set in the NTB Doorbell register the last write
 call shall be unblocked. See the next listing for details.
 
     remote # echo "c 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_mask
-    local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer_db
+    local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer_db
     remote # echo "0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_event && echo "Got NTB Doorbell event"
     Got NTB Doorbell event
 
@@ -169,10 +171,10 @@ NTB Scratchpads are the just 32-bits wide registers used to random data exchange
 interface is pretty much simple. It consists of just read and write operations from/to
 local and peer registers.
 
-    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/spad0
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/spad0
     0x0
-    local # echo "0x01020304" > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer0/spad0
-    peer # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/spad0
+    local # echo "0x01020304" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/spad0
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/spad0
     0x01020304
 
 Since local NTB Scratchpads are read/write available for all the possible peer devices,
@@ -191,9 +193,9 @@ data write operation.
 The NTB Message status register got mixed oncoming and outgoing status bits. So in order
 to distinguish one from another, there are special NTB API methods
 
-    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/msg_inbits 
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_inbits 
     0xf0000
-    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/msg_outbits 
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_outbits 
     0xf
 
 As one can see 0xf0000 bits of the NTB Message status register reflects the incoming
@@ -214,10 +216,10 @@ on the peer, which is supposed to be the same as the sent one.
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
     0x10000
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
-    0x01020304<-3
+    0x01020304<-4
 
 As one can see the transfer has been successfully performed. The peer has been notified
-of the data sent by the local node, which got index 3 within the peer ports indexes.
+of the data sent by the local node, which got index 4 within the peer port indexes set.
 
 If we try to send a new data to the same peer, we'll fail, since the peer still hasn't
 cleared the corresponding NTB Message status bit.
@@ -226,7 +228,7 @@ cleared the corresponding NTB Message status bit.
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
     0x1
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
-    0x01020304<-3
+    0x01020304<-4
 
 As soon as we cleared the NTB Message incoming data bit, the transfer shall succeed.
 
@@ -235,7 +237,7 @@ As soon as we cleared the NTB Message incoming data bit, the transfer shall succ
     0x0
     local # echo "0x04030201" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/msg0
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
-    0x04030201<-3
+    0x04030201<-4
 
 #### NTB Link Settings Debugging Tool Interface
 
@@ -258,17 +260,17 @@ enabled for the specific peer device just by reading from one.
 #### NTB Memory Windows Debugging Tool Interface
 
 Finally when the NTB link got up, the NTB Memory Windows can be configured and used.
-NTB Memory Windows are a technology to perform an IO operations with remote preallocated
+NTB Memory Windows are a technology to perform IO operations with remote preallocated
 DMA memory buffer. Obviously the memory buffer size and address restrictions are NTB
-hardware specific. The NTB API provides the corresponding methods to satisfy them and
-properly set the NTB Memory Windows up.
+hardware specific. The NTB API provides specific methods to satisfy them and properly
+set the NTB Memory Windows up.
 
 The general algorithm of the NTB Memory Window configuration is:
 
 1. Allocate a memory buffer in accordance with the NTB Memory Window restriction
 (inbound memory window)
 2. Set DMA translation address of the allocated buffer (it can be set on the local
-or remote node depending on the NTB hardware realization)
+or remote node depending on the NTB hardware specifics)
 3. Map NTB Memory Window (outbound memory window)
 
 Since the second step is hardware specific, the NTB API provides methods for both
@@ -281,8 +283,8 @@ by writing to the corresponding file. Then get it translation address and set th
 peer outbound NTB Memory Window by using it on the peer side. See the next listing
 for details.
 
-    local # echo 65536 > /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer0/mw_trans0 
-    local # cat /sys/kernel/debug/ntb_tool/0000\:01\:00.0/peer0/mw_trans0 
+    local # echo 65536 > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw_trans0 
+    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw_trans0 
     Inbound MW      0
     Port            0 (0)
     Window Address  0xa6030000
@@ -291,10 +293,10 @@ for details.
     Alignment       0x0000000000000004[p]
     Size Alignment  0x0000000000000001[p]
     Size Max        0x0000000000100000[p]
-    peer # echo 0x0000000006030000:65536 > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw_trans0 
-    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw_trans0 
+    peer # echo 0x0000000006030000:65536 > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer4/peer_mw_trans0 
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer4/peer_mw_trans0 
     Outbound MW:            0
-    Port attached           12 (0)
+    Port attached           12 (4)
     Virtual address         0xae000000
     Phys Address            0x000000000e000000[p]
     Mapping Size            0x0000000000100000[p]
@@ -302,7 +304,7 @@ for details.
     Window Size             0x0000000000010000[p]
 
 From now the peer can perform the IO operations to the locally allocated memory buffer.
-NTB Debugging Tool exposes the DebugFS files so to have the data read/written from/to
+NTB Debugging Tool exposes DebugFS files to have the data read/written from/to
 them. The next listing shows the way the IO can be done.
 
     local # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 | hexdump -C
@@ -310,10 +312,10 @@ them. The next listing shows the way the IO can be done.
     local # echo "Hello, peer!" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 
     local # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 | hexdump -C
     00000000  48 65 6c 6c 6f 2c 20 70  65 65 72 21 0a           |Hello, peer!.|
-    peer # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw0 | hexdump -C
+    peer # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer4/peer_mw0 | hexdump -C
     00000000  48 65 6c 6c 6f 2c 20 70  65 65 72 21 0a           |Hello, peer!.|
-    peer # echo "Hello, local!" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw0 
-    peer # head -c 14 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/peer_mw0 | hexdump -C
+    peer # echo "Hello, local!" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer4/peer_mw0 
+    peer # head -c 14 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer4/peer_mw0 | hexdump -C
     00000000  48 65 6c 6c 6f 2c 20 6c  6f 63 61 6c 21 0a        |Hello, local!.|
     local # head -c 14 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 | hexdump -C
     00000000  48 65 6c 6c 6f 2c 20 6c  6f 63 61 6c 21 0a        |Hello, local!.|
@@ -323,18 +325,18 @@ them. The next listing shows the way the IO can be done.
 ### NTB Raw Performance test
 
 When NTB Memory Windows are configured the first question one would ask how fast the
-IO operations actually work. The NTB Raw Performance test driver has bee developed to
-measure the write operation only speed without the send data verification. So the test
-is simple: measure the time of sequential write operations to the outbound NTB Memory
-Windows. There are no data delivery acknowledgement or integrity. It's just raw test.
+IO operations actually work. The NTB Raw Performance test driver has been developed to
+measure the speed of write operation only without the data integrity verification. So the
+test is simple: measure the time of sequential write operations to the outbound NTB Memory
+Windows. There are no data delivery acknowledgement or integrity check. It's just raw test.
 
 #### NTB Raw Performance Test driver installation and usage
 
     local # modprobe ntb_perf max_mw_size=0 chunk_order=19 total_order=30 use_dma=0
 
 where max_mw_size - the maximum size of allocated memory window, chunk_order - size order of
-data written at one iteration (2^value bytes), total_order - total data order (2^value bytes),
-use_dma - flag of DMA usage to transfer data.
+the data written at one iteration (2^value bytes), total_order - total data order (2^value bytes),
+use_dma - flag of DMA usage instead of CPU-based memcpy_toio instruction.
 
 In order to start the NTB Raw Performance test one need to write the peer index to the
 "run" DebugFS file of the driver. The index can be find in the data read from the "info".
@@ -343,7 +345,7 @@ See the next listing for an example.
     local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/info 
         Performance measuring tool info:
 
-    Local port 12, Global index 1
+    Local port 12, Global index 5
     Test status: idle
     Port 0 (0), Global index 0:
             Link status: up
@@ -353,6 +355,7 @@ See the next listing for an example.
             In buffer addr 0xa6100000
             In buffer size 0x0000000000100000
             In buffer xlat 0x0000000006100000[p]
+    ...
     local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run
     local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
     local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
@@ -363,8 +366,82 @@ Additionally the number of simultaneously run and performing the write operation
 kernel threads can be changed via the DebugFS file "threads_count".
 
     local # echo 2 > /sys/kernel/debug/ntb_perf/0000:01:00.0/threads_count
-    local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
+    local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run
     local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
         Peer 0 test statistics:
     0: copied 1073741824 bytes in 68211718 usecs, 15 MBytes/s
     1: copied 1073741824 bytes in 68254379 usecs, 15 MBytes/s
+
+----
+
+### NTB Test shell-script
+
+There is a bash-script, which sequentially executes almost all the previously described
+type of tests. It starts from NTB Debugging Tools testing all the standard NTB interfaces,
+then runs the NTB Ping-Pong and NTB Raw Performance tests. The script is located at the
+kernel source files tree tools/testing/selftests/ntb/ntb_test.sh .
+
+#### NTB Test shell-script installation and usage
+
+Obviously the script must be copied to the target system before usage. Then
+it should be executed like it's shown in the next listing.
+
+    ./ntb_test.sh 0000:01:00.0 0000:03:00.0
+
+where first and second arguments are the NTB device names of the local and remote
+devices. By default the script assumes, that both devices are available on the
+local system. In this way you don't need to have network properly setup. But if
+you are going to test the NTB nodes located on the separate hosts you need to have
+them connected over Ethernet network with ssh key-based authentication configured.
+In this way, the typical command of the script execution may look as follows.
+
+    ./ntb_test.sh -r 192.168.0.2 0000:01:00.0 0000:01:00.0
+
+There are other arguments accepted by the script, which mostly related with the
+NTB test drivers options.
+
+    ./ntb_test.sh -m 65536 -p 30 -w 65536 0000:01:00.0 0000:03:00.0
+    Starting ntb_tool tests...
+    Running port tests on: 0000:01:00.0 / 0000:03:00.0
+    Local port 12 with index 4 on remote host
+    Peer port 0 with index 0 on local host
+       Passed
+    Running link tests on: 0000:01:00.0 / 0000:03:00.0
+       Passed
+    Running link tests on: 0000:03:00.0 / 0000:01:00.0
+       Passed
+    Running db tests on: 0000:01:00.0 / 0000:03:00.0
+       Passed
+    Running db tests on: 0000:03:00.0 / 0000:01:00.0
+       Passed
+    Running spad tests on: 0000:01:00.0 / 0000:03:00.0
+       Passed
+    Running spad tests on: 0000:03:00.0 / 0000:01:00.0
+       Passed
+    Running msg tests on: 0000:01:00.0 / 0000:03:00.0
+       Passed
+    Running msg tests on: 0000:03:00.0 / 0000:01:00.0
+       Passed
+    Running mw0 test on: 0000:01:00.0 / 0000:03:00.0
+       Passed
+    Running mw1 test on: 0000:01:00.0 / 0000:03:00.0
+       Passed
+    ...
+    Running mw0 test on: 0000:03:00.0 / 0000:01:00.0
+       Passed
+    Running mw1 test on: 0000:03:00.0 / 0000:01:00.0
+       Passed
+    ...
+    Starting ntb_pingpong tests...
+    Running ping pong tests on: 0000:01:00.0 / 0000:03:00.0
+        Passed
+    Starting ntb_perf tests...
+    Running local perf test with DMA
+    0: copied 1073741824 bytes in 34288110 usecs, 31 MBytes/s
+        Passed
+    Running remote perf test with DMA
+    0: copied 1073741824 bytes in 34288110 usecs, 31 MBytes/s
+        Passed
+
+where the description of the passed parameters can be found in the help
+message of the script (-h).
