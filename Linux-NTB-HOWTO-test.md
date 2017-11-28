@@ -94,7 +94,7 @@ When it's done, there are lots of DebugFS files created at the driver directory:
 
 Each file corresponds to the specific NTB API method. As one can see the NTB device
 from the listing supports the NTB Doorbell register, four NTB Message and Scratchpad
-registers, up to eight nodes connected to the device ports, ten NTB Inbound/Outbound
+registers, up to seven nodes connected to the device ports, ten NTB Inbound/Outbound
 Memory Windows. In general the number of NTB Inbound and Outbound Memory Windows can
 be different for different ports depending on the device internal configuration.
 
