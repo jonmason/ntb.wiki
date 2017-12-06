@@ -180,14 +180,9 @@ As soon as we cleared that bit, the transfer shall succeed.
 
 #### NTB Link Settings Debugging Tool Interface
 
-The main NTB devices ability is the interface to perform the read/write operation
-from/to the remote device memory through the MMIO area. But before it can be used
-the NTB link should be correspondingly configured. NTB API hides all the possible
-complex configurations behind the simple NTB link enable/disable methods.
+The main NTB devices ability is the interface to perform the read/write operations from/to the remote system memory through the MMIO area. But before it can be used the NTB Link should be correspondingly configured. The NTB API hides all the possible complex configurations behind the simple NTB Link enable/disable methods.
 
-NTB Debugging Tool provides the DebugFS files to manually set the link up/down by
-writing a bool value to the them. Similarly one can check whether the NTB link is
-enabled for the specific peer device just by reading from one.
+The NTB Debugging Tool driver provides the DebugFS files to manually set the link up/down by writing a bool value to them. Similarly one can check whether the NTB Link is enabled for the specific peer device just by reading from one.
 
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/link
     N
@@ -198,28 +193,15 @@ enabled for the specific peer device just by reading from one.
 
 #### NTB Memory Windows Debugging Tool Interface
 
-Finally when the NTB link got up, the NTB Memory Windows can be configured and used.
-NTB Memory Windows are a technology to perform IO operations with remote preallocated
-DMA memory buffer. Obviously the memory buffer size and address restrictions are NTB
-hardware specific. The NTB API provides specific methods to satisfy them and properly
-set the NTB Memory Windows up.
+Finally when the NTB Link got up, the NTB Memory Windows can be configured and used. The NTB Memory Windows are the configurable tools, used to perform the IO operations with remote DMA memory buffer. Obviously the memory buffer size and address restrictions are NTB hardware specific. The NTB API provides the special methods to satisfy them and properly set the NTB Memory Windows up. The general algorithm of the NTB Memory Window configuration is:
 
-The general algorithm of the NTB Memory Window configuration is:
+1. Allocate a memory buffer in accordance with the NTB Memory Window restriction (allocate the inbound memory window)
+2. Set DMA translation address of the allocated buffer (it can be set on the local or remote system depending on the NTB hardware specifics)
+3. Map the NTB Memory Window (map the outbound memory window)
 
-1. Allocate a memory buffer in accordance with the NTB Memory Window restriction
-(inbound memory window)
-2. Set DMA translation address of the allocated buffer (it can be set on the local
-or remote node depending on the NTB hardware specifics)
-3. Map NTB Memory Window (outbound memory window)
+Since the second step is hardware specific, there are NTB API methods which can be used to perform all types of the configurations. In order to make the client driver code portable, one should accordingly use both of these methods.
 
-Since the second step is hardware specific, the NTB API provides methods for both
-types. In order to make the client driver code portable, one should accordingly use
-all these methods.
-
-NTB Debugging Tool hides most of the NTB Memory Windows configuration complexity
-behind a set of DebugFS files. So one should just allocate an inbound memory buffer
-by writing to the corresponding file. Then get it translation address and set the
-peer outbound NTB Memory Window by using it on the peer side. See the next listing
+The NTB Debugging Tool hides most of the NTB Memory Windows configuration complexity behind a set of DebugFS files. The user should just allocate an inbound memory buffer by writing to the corresponding file. Then get its translation (xlat) address and set the peer outbound NTB Memory Window up by using it on the peer side. See the next listing
 for details.
 
     local # echo 65536 > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw_trans0 
@@ -242,9 +224,7 @@ for details.
     Translation Address     0x0000000006030000
     Window Size             0x0000000000010000[p]
 
-From now the peer can perform the IO operations to the locally allocated memory buffer.
-NTB Debugging Tool exposes DebugFS files to have the data read/written from/to
-them. The next listing shows the way the IO can be done.
+From now the peer can perform the IO operations to the locally allocated DMA memory buffer. The NTB Debugging Tool also exposes the DebugFS files to have the data read/written from/to them. The next listing shows the way it can be done.
 
     local # head -c 13 /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/mw0 | hexdump -C
     *
@@ -263,23 +243,15 @@ them. The next listing shows the way the IO can be done.
 
 ### NTB Raw Performance test
 
-When NTB Memory Windows are configured the first question one would ask how fast the
-IO operations actually work. The NTB Raw Performance test driver has been developed to
-measure the speed of write operation only without the data integrity verification. So the
-test is simple: measure the time of sequential write operations to the outbound NTB Memory
-Windows. There are no data delivery acknowledgement or integrity check. It's just raw test.
+When NTB Memory Windows are configured the first question the developer would ask how fast the IO operations actually work? The NTB Raw Performance test driver has been developed to answer on this question by measuring the speed of write operation only (without the data integrity verification, which means just non-posted PCIe requests). So the test is simple: measure the time of raw sequential write operations to the outbound NTB Memory Windows.
 
 #### NTB Raw Performance Test driver installation and usage
 
     local # modprobe ntb_perf max_mw_size=0 chunk_order=19 total_order=30 use_dma=0
 
-where max_mw_size - the maximum size of allocated memory window, chunk_order - size order of
-the data written at one iteration (2^value bytes), total_order - total data order (2^value bytes),
-use_dma - flag of DMA usage instead of CPU-based memcpy_toio instruction.
+where max_mw_size - the maximum size of the allocated memory window, chunk_order - size order of the data written at one iteration (2^value bytes), total_order - total data order (2^value bytes), use_dma - flag of DMA usage instead of CPU-based memcpy_toio instruction.
 
-In order to start the NTB Raw Performance test one need to write the peer index to the
-"run" DebugFS file of the driver. The index can be find in the data read from the "info".
-See the next listing for an example.
+In order to start the NTB Raw Performance test one need to write the peer index to the "run" DebugFS file of the driver. The index can be find in the data read from the "info". See the next listing for an example.
 
     local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/info 
         Performance measuring tool info:
@@ -296,13 +268,11 @@ See the next listing for an example.
             In buffer xlat 0x0000000006100000[p]
     ...
     local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run
-    local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
     local # cat /sys/kernel/debug/ntb_perf/0000:01:00.0/run 
         Peer 0 test statistics:
     0: copied 1073741824 bytes in 34256902 usecs, 31 MBytes/s
 
-Additionally the number of simultaneously run and performing the write operation
-kernel threads can be changed via the DebugFS file "threads_count".
+Additionally there can be more than one kernel threads performing the write operation simultaneously. The setting is changed by writing the number to the DebugFS file "threads_count".
 
     local # echo 2 > /sys/kernel/debug/ntb_perf/0000:01:00.0/threads_count
     local # echo 0 > /sys/kernel/debug/ntb_perf/0000:01:00.0/run
@@ -315,29 +285,19 @@ kernel threads can be changed via the DebugFS file "threads_count".
 
 ### NTB Test shell-script
 
-There is a bash-script, which sequentially executes almost all the previously described
-type of tests. It starts from NTB Debugging Tools testing all the standard NTB interfaces,
-then runs the NTB Ping-Pong and NTB Raw Performance tests. The script is located at the
-kernel source files tree tools/testing/selftests/ntb/ntb_test.sh .
+There is a bash-script, which sequentially executes almost all the previously described types of tests. It starts from NTB Debugging Tools testing all the standard NTB interfaces, then runs the NTB Ping-Pong and NTB Raw Performance tests. The script is located at the kernel source tree "tools/testing/selftests/ntb/ntb_test.sh" .
 
 #### NTB Test shell-script installation and usage
 
-Obviously the script must be copied to the target system before usage. Then
-it should be executed like it's shown in the next listing.
+Obviously the script must be copied to the target system before usage. Then it should be executed like it's shown in the next listing.
 
     ./ntb_test.sh 0000:01:00.0 0000:03:00.0
 
-where first and second arguments are the NTB device names of the local and remote
-devices. By default the script assumes, that both devices are available on the
-local system. In this way you don't need to have network properly setup. But if
-you are going to test the NTB devices located on separate hosts you need to have
-them connected over Ethernet network with ssh key-based authentication configured.
-In this way, the typical command of the script execution may look as follows.
+where the first and second arguments are the NTB device names on the local and remote systems. By default the script assumes, that both devices are available on the local system. In this way you don't need to have network connection configured. But if you are going to test the NTB devices located on separate hosts you will need to have them connected over Ethernet network with ssh key-based authentication configured. In this way, the typical command of the script execution may look as follows.
 
     ./ntb_test.sh -r 192.168.0.2 0000:01:00.0 0000:01:00.0
 
-There are other arguments accepted by the script, which mostly related with the
-NTB test drivers options.
+There are other arguments accepted by the script, which are mostly related with the NTB test drivers options.
 
     ./ntb_test.sh -m 65536 -p 30 -w 65536 0000:01:00.0 0000:03:00.0
     Starting ntb_tool tests...
@@ -382,5 +342,4 @@ NTB test drivers options.
     0: copied 1073741824 bytes in 34288110 usecs, 31 MBytes/s
         Passed
 
-where the description of the passed parameters can be found in the help
-message of the script (-h).
+where the description of the passed parameters can be found in the help message of the script (-h).
