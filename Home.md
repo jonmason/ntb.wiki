@@ -1,9 +1,9 @@
 ### OVERVIEW
 
-The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting at least 2 systems.  When configured, writes to the device's PCI mapped memory will be mirrored to a memory buffer on the remote system.  The maximum size of this "memory window" is configured either via BIOS (Intel/AMD) or via EEPROM firmware or via run-time register settings (IDT/Switchtec). Number of PCI-E lanes used in the bus can also be configured via BIOS for hardware like Intel/AMD. The NTB Linux driver uses this communication infrastructure as a method to transfer data from one system to the other.  A number of virtual device drivers has and will be developed to take advantage of NTB's communication and make it more usable to end users.  For example, a virtual network driver has been developed to transfer Ethernet frames, and thus TCP/IP packets, to the remote system.  This enables the user to run network applications, such as NFS or DRBD, and communicate with the remote system.
+The PCI-E Non-transparent bridge hardware is in general N-N PCI-E bus connecting at least 2 systems.  When configured, writes to the device's PCI mapped memory will be mirrored to a memory buffer on the remote system.  The maximum size of this "memory window" is configured either via BIOS (Intel/AMD) or via EEPROM firmware or via run-time register settings (IDT/Switchtec/PLX). Number of PCI-E lanes used in the bus can also be configured via BIOS for hardware like Intel/AMD. The NTB Linux driver uses this communication infrastructure as a method to transfer data from one system to the other. A number of virtual device drivers has been and will be developed to take advantage of NTB's communication and make it more usable to end users. For example, a virtual network driver has been developed to transfer Ethernet frames, and thus TCP/IP packets, to the remote system.  This enables the user to run network applications, such as NFS or DRBD, and communicate with the remote system.
 
 ### NTB hardware:
-#### Intel processors with integrated NTB:
+#### Intel® processors with integrated NTB:
 * Intel® Xeon® Processor C5500/C3500 Series
 * Intel® Xeon® Processor E5 Series
 * Intel® Xeon® Processor E5v2 Series
