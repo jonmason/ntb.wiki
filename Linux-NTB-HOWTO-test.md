@@ -1,48 +1,33 @@
 ### Introduction
 
-There are several test drivers, which have been created to verify whether the
-NTB hardware/software basics work correctly on a target system:
+There are several test drivers, which have been created to verify whether the NTB hardware/software basics work correctly on NTB interconnected systems:
 
 * NTB Ping-Pong test (drivers/ntb/test/ntb_pingpong.c)
 * NTB Debugging Tool (drivers/ntb/test/ntb_tool.c)
 * NTB Raw Performance test (drivers/ntb/test/ntb_perf.c)
 
-Additionally there is a bash-script, which can be used to automate the sequential tests
-execution and results verification:
+Additionally there is a bash-script, which automates the sequential tests execution and the test results verification:
 
 * NTB test shell-script (tools/testing/selftests/ntb/ntb_test.sh)
 
-Although the last one requires the systems with NTB devices being either connected over
-Ethernet or the NTB devices located within a single PCIe-bus domain.
+Although the last one requires the NTB interconnected systems being also either connected over Ethernet or located within a single PCIe-bus domain.
 
 ----
 
 ### NTB Ping-Pong test
 
-The Ping-Pong test has been developed to verify the NTB link, doorbell,
-scratchpad/message interfaces. The main idea was to perform an infinite loop of
-data send/recv operations and remote nodes notification by setting a
-corresponding doorbell bit. Test starts on NTB link up event which causes an initial
-ping operation by writing some number to NTB Scratchpad/Message registers and by setting
-the corresponding NTB Doorbell bit. When incoming NTB doorbell event happens (it's called
-pong event) the local driver reads scratchpad/message registers and executes a timer
-with a predefined timeout. The described ping operation is performed when the timer
-expires. Each NTB domain determines it unique global index so to have the corresponding
-NTB Doorbell notification bit assigned. Sketch of the algorithm looks as follows:
+The Ping-Pong test has been developed to verify the NTB Link, Doorbell, Scratchpad/Message interfaces. The main idea was to perform an infinite loop of data send/receive operations. Remote nodes are notified of incoming data (so called "pong") by setting the corresponding NTB Doorbell bit. Test starts on the NTB Link up event which causes an initial "ping" operation by writing a counter number to the NTB Scratchpad/Message registers and by setting the remote device NTB Doorbell bit. When the incoming NTB Doorbell event detected the local driver reads the NTB Scratchpad/Message register and executes an hrtimer with a predefined timeout. The described "ping" operation is performed when the timer
+expires. Each NTB port node determines its unique global index so to have the corresponding NTB Doorbell notification bit assigned. Sketch of the algorithm looks as follows:
 
     -> Node 0 (pong, timeout, ping) -> Node 1 (pong, timeout, ping) -> ... -> Node 0 
 
-Such design causes the sequential Ping-Pong infinite loop between all connected to NTB
-systems.
+Such design causes the sequential Ping-Pong infinite loop between all NTB interconnected systems.
 
 #### NTB Ping-Pong test driver installation and usage
 
     local # modprobe ntb_pingpong delay_ms=1000 unsafe=1
 
-where delay_ms - is timeout in ms between pong and ping events, unsafe - flag of
-the test execution even if NTB Doorbell or Scratchpads can't be safely used.
-Number of pongs a local domain received can be retrieved by reading from DebugFS
-node:
+where delay_ms - timeout in ms between the "pong" and "ping" events, unsafe - flag of the test execution even if NTB Doorbell or Scratchpads can't be safely used. Number of "pongs" a local NTB node received can be retrieved by reading from the DebugFS file:
 
     local # cat /sys/kernel/debug/ntb_pingpong/0000:01:00.0/count 
     238
@@ -50,33 +35,26 @@ node:
 ----
 
 ### NTB Debugging Tool
-NTB API is pretty much complex. It consists of about 47 kernel methods, three callbacks
-executed within IRQ context and other traditional functions. All of them together almost
-completely cover the NTB hardware facilities so the higher level driver developer doesn't
-need to work on device level. Since NTB API is used within the kernel only, it's handy to
-have some user-space test tool, which would help to make sure the NTB hardware driver
-consistently implements all the necessary API callbacks. Such driver has been created and
-named NTB Debugging Tool.
+The NTB API is pretty much complex. It consists of about 47 kernel methods, three callbacks executed within IRQ context and other traditional functions. All of them together almost completely cover any NTB hardware facilities so the client driver developers don't need to know what kind of devices are hidden behind the API scene.
 
-Since the NTB Debugging Tool interface is mostly based on the NTB API it's highly recommended
-to study the last one first. The detailed description of the API can be found in the
-in-code documentation of the file include/linux/ntb.h . The NTB API defined in the file consists
-of the following operations:
+Since the NTB API is used within the kernel only, it's handy to have some user-space test tools, which would help to make sure an NTB hardware driver consistently implements all the necessary API callbacks. Such driver has been created and named NTB Debugging Tool.
 
-1. Device ports mapping information
-2. Doorbell and doorbell mask bits set/get/clear methods
-3. Scratchpad read/write methods (optional)
-4. Message registers read/write methods and Messages status set/get/clear methods (optional)
-5. NTB link up/down methods
-6. Inbound/Outbound Memory Windows settings
+Since the NTB Debugging Tool interface is fully based on the NTB API and fully reflects its functionality, it's highly recommended to study the last one first. The detailed description of the API can be found in the kernel tree header file "include/linux/ntb.h". In general the NTB API can be divided on the following logical groups of operations:
+
+1. NTB device ports mapping information
+2. NTB Doorbell and Doorbell mask bits access methods
+3. NTB Scratchpad access methods (optional)
+4. NTB Message registers and Message status register access methods (optional)
+5. NTB Link enable/disable methods
+6. NTB Inbound/Outbound Memory Windows settings
 
 #### NTB Debugging Tool installation and basic usage
 
-The only requirement is to install the driver on at least two connected to NTB systems.
+The only requirement is to install the driver on at least two NTB interconnected systems.
 
     local # modprobe ntb_tool
 
-When it's done, there are lots of DebugFS files created at the driver directory:
+When it's done, a lot of files pop up at the driver DebugFS directory:
 
     local # ls /sys/kernel/debug/ntb_tool/0000:01:00.0/
     db             msg1           msg_outbits    peer4/         spad0
@@ -95,28 +73,15 @@ When it's done, there are lots of DebugFS files created at the driver directory:
     mw_trans0      mw_trans8      peer_mw_trans6 spad3
     mw_trans1      mw_trans9      peer_mw_trans7
 
-Each file corresponds to the specific NTB API method. As one can see the NTB device
-from the listing supports the NTB Doorbell register, four NTB Message and Scratchpad
-registers, up to seven nodes connected to the device ports, ten NTB Inbound/Outbound
-Memory Windows. In general the number of NTB Inbound and Outbound Memory Windows can
-be different for different ports depending on the device internal configuration.
+Each file corresponds to the specific NTB API group of methods and read/write operation shall lead to a certain method invocation. As one can see from the listing above the abstract NTB device supports one NTB Doorbell register, four NTB Message and Scratchpad registers, up to seven remote systems can be connected to the device ports, ten NTB Inbound/Outbound Memory Windows. In general the number of the NTB Memory Windows can be different for different ports depending on the device internal configuration.
 
-Some of the listed files can be read- or written-only, but some of them permit both
-operations. Of course the written data should be formatted in a special way described
-in further sections.
+Some of the listed files can be read- or written-only, but some of them permit both operations. Of course the written data should be specifically formatted in accordance with the NTB API group functionality. The detailed description of the implemented interface is provided in the further sections.
 
 #### NTB Port Debugging Tool Interface
 
-There are multiple peers can have access to the local system over the NTB device ports.
-For instance, IDT PCIe-switches can have up to eight NTB functions activated and assigned
-to the device ports; Microsemi Switchtec devices can have vast 48 NTB functions assigned
-to up to 48 ports. Port number is used to distinguish one peer from another. Since ports
-can unevenly enumerated (like in IDT PCIe-switches) the NTB API provides the port index
-abstraction, which simply enumerates all the available ports excluding the local one.
-The rest of the API methods accept the port index (pidx) only.
+In general the NTB API implies that there can be multiple systems connected to a single NTB device. For instance, IDT PCIe-switches can have up to eight NTB functions activated and assigned to the device ports; Microsemi Switchtec devices can have vast 48 NTB functions assigned to up to 48 ports; Intel/AMD hardware can't interconnect more than two systems via a single PCIe function. It's also implied that each system can be connected to a single NTB device port, so the port number is used to distinguish one peer from another on the specific device. Since the ports can be unevenly enumerated (like in IDT PCIe-switches) the NTB API provides the port index abstraction, which simply monotonically enumerates all the available ports excluding the local one. The rest of the API methods accept the port index (pidx) only.
 
-In order to get the local and peerN port numbers one can simply read from the
-corresponding DebugFS files as it shown in the following listing.
+In order to get the local and peers port numbers one can simply read from the DebugFS file "port" as it shown in the following listing.
 
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/port 
     12
@@ -125,28 +90,18 @@ corresponding DebugFS files as it shown in the following listing.
 
 #### NTB Doorbell Debugging Tool Interface
 
-It is mandatory for NTB hardware to have the NTB Doorbell register, which can be
-used to notify local or peer device of some specific events defined by the client
-drivers logic. According to the NTB API Doorbell registers are 64-bits wide with
-ability to set and clear certain bits. Some of the bits can be masked from
-generating the NTB Doorbell IRQs.
+It is mandatory for NTB hardware to have the NTB Doorbell register. The NTB Doorbell is usually used to notify a local or peer device of some specific events defined by the client drivers logic. The NTB Doorbells are defined as 64-bits registers with an ability of the certain bits setting and clearance. The peer NTB Doorbell bit setting causes an interrupt request generation on the remote system. Some of the NTB Doorbell bits can be masked from generating the NTB Doorbell IRQs.
 
-Since NTB devices can have different NTB Doorbell configuration, the special API
-method can be used to retrieve valid NTB Doorbell bits:
+Since different NTB devices can have different NTB Doorbell register format, the special API method can be used to retrieve the valid NTB Doorbell bits field:
 
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db_valid_mask
     0xffffffff
 
-Each set bit in the output data corresponds to the valid NTB Doorbell bit.
+Each set bit of the output data corresponds to the valid NTB Doorbell bit.
 
-NTB Doorbell and Doorbell mask bits can be set by writing a command of format
-"s 0x<bits to set>" to the corresponding file. The clear command got the format
-"s 0x<bits to set>". So in order to read the local NTB Doorbell, set the very
-first bit of peer NTB Doorbell, then get and clear it on the peer side, one
-should perform the
-commands from the next listing:
+The NTB Doorbell and Doorbell mask bits can be set by writing a command of format "s 0x<bits to set>" to the corresponding file ("db", "peer_db", "db_mask", "peer_db_mask"). The bits clear command got the format "c 0x<bits to set>". See the following listing for example of reading the peer NTB Doorbell register, setting the very first bit of the peer NTB Doorbell by the local system, the NTB Doorbell register getting and clearing on the peer side:
 
-    local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db
+    peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db
     0x0
     local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer_db
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db
@@ -155,22 +110,19 @@ commands from the next listing:
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/db
     0x0
 
-There is a way to block the console unless an NTB Doorbell event retrieved.
-First of all the NTB Doorbell Event mask should be cleared, then desired
-NTB Doorbell bits field should be written to the "db_event" file. When the
-corresponding unmasked bits are set in the NTB Doorbell register the last write
-call shall be unblocked. See the next listing for details.
+There is a way to block the console until an NTB Doorbell event raised. First of all the NTB Doorbell IRQ mask should be cleared ("db_mask"), then the desired NTB Doorbell bits field should be written to the "db_event" file. When at least one of the unmasked NTB Doorbell bits is set the "db_event"-file write operations shall be unblocked. See the next listing for details.
 
-    remote # echo "c 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_mask
+    peer # echo "c 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_mask
     local # echo "s 0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer_db
-    remote # echo "0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_event && echo "Got NTB Doorbell event"
+    peer # echo "0x1" > /sys/kernel/debug/ntb_tool/0000:01:00.0/db_event && echo "Got NTB Doorbell event"
     Got NTB Doorbell event
 
 #### NTB Scratchpads Debugging Tool Interface
 
-NTB Scratchpads are the just 32-bits wide registers used to random data exchange. So the
-interface is pretty much simple. It consists of just read and write operations from/to
-local and peer registers.
+The NTB API implies that the NTB Scratchpads are just 32-bits wide registers available for IO operations from both local and remote system sides. In general they can be used for some random data exchange.
+
+The NTB Scratchpads interface is pretty much simple. It consists of just read and write operations from/to
+the local and peer registers.
 
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/spad0
     0x0
@@ -178,34 +130,22 @@ local and peer registers.
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/spad0
     0x01020304
 
-Since local NTB Scratchpads are read/write available for all the possible peer devices,
-it's up to the client driver developer to implement some arbitration so to prevent the
-race condition between the remote nodes.
+Since the local NTB Scratchpad registers are available for the read/write operations from all the possible peer devices, it's up to the client driver to implement the access arbitration so to prevent the race condition between the remote nodes.
 
 #### NTB Messages Debugging Tool Interface
 
-NTB Message registers are a bit more complex than NTB Scratchpads even though they are
-usually used for the same purpose. Aside from the data exchange, they provide the
-arbitration interface to prevent the race condition between the remote nodes. NTB Message
-registers are also 32-bits wide. In addition to that there is a status register, which
-is used to notify the local node of incoming data as well as a failure of the outgoing
-data write operation.
+The NTB Message registers are a bit more complex than the NTB Scratchpads even though they are usually used for the same purpose. Aside from the data exchange, they provide the notification and arbitration interface implemented as an additional NTB Message status register. The NTB Inbound and Outbound Message are also 32-bits registers. The incoming data event (which is also the register full flag) or outgoing data transfer failures are immediately reflected in the NTB Message status register by setting the corresponding bit and raising the NTB Message status interrupt if one isn't masked. It's impossible to get new incoming data until the corresponding incoming data bits (full flags) are cleared in the NTB Message status register. If the local system got the outgoing message failure bit setting, the write operation to the corresponding outbound NTB Message register would have failed due to that reason.
 
-The NTB Message status register got mixed oncoming and outgoing status bits. So in order
-to distinguish one from another, there are special NTB API methods
+Since the NTB Message status register got mixed incoming and outgoing status bits, there are special NTB API methods implemented to distinguish one type of bits from another:
 
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_inbits 
     0xf0000
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_outbits 
     0xf
 
-As one can see 0xf0000 bits of the NTB Message status register reflects the incoming
-data events, but 0xf bits - the failures of the outgoing data transfer.
+As one can see 0xf0000 bits of the NTB Message status register denote the incoming data events, but 0xf bits designate the outgoing data transfer failures.
 
-The demonstration of the NTB Message registers is presented in the next listing. We check
-the peer device NTB Message status register, then we send some random data to the device with
-local port index 0, then we check local and peer status registers and read the incoming data
-on the peer, which is supposed to be the same as the sent one.
+The demonstration of the NTB Message registers usage is presented in the next listing. We check the local and peer device NTB Message status register, then we send data to the device with local port index 0, then we check local and peer status registers and read the incoming data from the peer NTB Message register. The data is supposed to be the same as the sent one.
 
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts
     0x0
@@ -219,11 +159,9 @@ on the peer, which is supposed to be the same as the sent one.
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
     0x01020304<-4
 
-As one can see the transfer has been successfully performed. The peer has been notified
-of the data sent by the local node, which got index 4 within the peer port indexes set.
+As one can see the transmission has been successfully performed. The peer has been notified of the incoming data pending by setting the corresponding status flag. The data has been received from the system connected to the NTB Port with index 4.
 
-If we try to send a new data to the same peer, we'll fail, since the peer still hasn't
-cleared the corresponding NTB Message status bit.
+If we try to send new data to the same peer, the operation will fail, since the peer still hasn't cleared the incoming NTB Message register full bit.
 
     local # echo "0x04030201" > /sys/kernel/debug/ntb_tool/0000:01:00.0/peer0/msg0 
     local # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
@@ -231,7 +169,7 @@ cleared the corresponding NTB Message status bit.
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg0
     0x01020304<-4
 
-As soon as we cleared the NTB Message incoming data bit, the transfer shall succeed.
+As soon as we cleared that bit, the transfer shall succeed.
 
     peer # echo "c 0x10000" > /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
     peer # cat /sys/kernel/debug/ntb_tool/0000:01:00.0/msg_sts 
